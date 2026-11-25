@@ -153,7 +153,10 @@ function createAccessibleModal({ id, title, bodyHtml, triggerSelector, onOpen, o
   document.body.appendChild(modal);
 
   let lastTrigger = null;
+  const dialog = modal.querySelector(".av-modal-dialog");
   const closeBtn = modal.querySelector(".av-modal-close");
+  const focusableSelector =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
   const open = (e) => {
     e.preventDefault();
@@ -172,10 +175,37 @@ function createAccessibleModal({ id, title, bodyHtml, triggerSelector, onOpen, o
     if (lastTrigger && typeof lastTrigger.focus === "function") lastTrigger.focus();
   };
 
+  const trapFocus = (e) => {
+    if (modal.hasAttribute("hidden")) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      close();
+      return;
+    }
+    if (e.key !== "Tab") return;
+
+    const focusables = Array.from(dialog.querySelectorAll(focusableSelector)).filter(
+      (el) => el.offsetParent !== null
+    );
+    if (!focusables.length) {
+      e.preventDefault();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
   document.querySelectorAll(triggerSelector).forEach((el) => el.addEventListener("click", open));
   modal.querySelector(".av-modal-backdrop").addEventListener("click", close);
   closeBtn.addEventListener("click", close);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  document.addEventListener("keydown", trapFocus);
 }
 
 window.initTermsModal = function (triggerSelector) {
@@ -262,16 +292,38 @@ window.initContactForm = function (formSelector) {
   const form = document.querySelector(formSelector);
   if (!form) return;
   const statusEl = form.querySelector(".form-status");
-  const pkgSelect = form.querySelector('select[name="package"]');
+  const serviceSelect = form.querySelector('select[name="service"], select[name="package"]');
+  const submitBtn = form.querySelector('button[type="submit"]');
 
-  // Preselect service if arriving from a service page (?service=...)
+  // Normalize ?service= / ?package= query params across legacy & subpage links
+  const SERVICE_ALIASES = {
+    ongoing: "12-month content partnership",
+    "12-month": "12-month content partnership",
+    "12-month-partnership": "12-month content partnership",
+    "12-month-content-partnership": "12-month content partnership",
+    retainer: "12-month content partnership",
+    linkedin: "12-month content partnership",
+    "b2b-linkedin": "12-month content partnership",
+    video: "one-off production",
+    "one-off": "one-off production",
+    "one-off-production": "one-off production",
+    production: "one-off production",
+    sprint: "campaign",
+    campaign: "campaign",
+    "campaign-sprint": "campaign"
+  };
+
   const params = new URLSearchParams(window.location.search);
-  const svc = params.get("service");
-  if (svc && pkgSelect) {
-    const match = Array.from(pkgSelect.options).find(
-      (o) => o.value.toLowerCase().includes(svc.toLowerCase())
-    );
-    if (match) pkgSelect.value = match.value;
+  const rawSvc = (params.get("service") || params.get("package") || "").trim();
+  if (rawSvc && serviceSelect) {
+    const lower = rawSvc.toLowerCase();
+    const target = SERVICE_ALIASES[lower] || lower;
+    const match = Array.from(serviceSelect.options).find((o) => {
+      const val = o.value.toLowerCase();
+      const txt = o.textContent.toLowerCase();
+      return val === lower || val.includes(lower) || txt.includes(target) || val.includes(target);
+    });
+    if (match) serviceSelect.value = match.value;
   }
 
   let started = false;
@@ -280,61 +332,123 @@ window.initContactForm = function (formSelector) {
       started = true;
       if (window.ANEXTVID_ANALYTICS) {
         window.ANEXTVID_ANALYTICS.track("form_start", {
-          selected_package: pkgSelect ? pkgSelect.value : ""
+          selected_package: serviceSelect ? serviceSelect.value : ""
         });
       }
     }
   });
 
+  const setStatus = (text, state) => {
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    if (state) statusEl.dataset.state = state;
+    else delete statusEl.dataset.state;
+  };
+
+  let isSubmitting = false;
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const data = new FormData(form);
     const name = String(data.get("name") || "").trim();
     const email = String(data.get("email") || "").trim();
-    const pkg = String(data.get("package") || "General Inquiry").trim();
+    const service = String(data.get("service") || data.get("package") || "General Inquiry").trim();
     const timeline = String(data.get("timeline") || "Not specified").trim();
     const msg = String(data.get("message") || "").trim();
     const gotcha = String(data.get("_gotcha") || "");
 
-    const attr = window.ANEXTVID_ANALYTICS
+    // Client-side validation before analytics or network submission
+    if (name.length < 2 || name.length > 120) {
+      setStatus("Please enter your name (at least 2 characters).", "error");
+      form.querySelector('[name="name"]')?.focus();
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 180) {
+      setStatus("Please enter a valid work email address.", "error");
+      form.querySelector('[name="email"]')?.focus();
+      return;
+    }
+    if (msg.length < 5 || msg.length > 4000) {
+      setStatus("Please share a short note about what you are working on.", "error");
+      form.querySelector('[name="message"]')?.focus();
+      return;
+    }
+
+    const baseAttr = window.ANEXTVID_ANALYTICS
       ? window.ANEXTVID_ANALYTICS.getAttribution()
       : { landing_page: window.location.pathname };
+    const attr = {
+      ...baseAttr,
+      referrer: baseAttr.referrer || document.referrer || ""
+    };
 
     if (window.ANEXTVID_ANALYTICS) {
       window.ANEXTVID_ANALYTICS.track("form_accepted", {
-        selected_package: pkg,
+        selected_package: service,
         timeline
       });
     }
 
-    if (statusEl) statusEl.textContent = "Sending enquiry...";
+    isSubmitting = true;
+    const origBtnText = submitBtn ? submitBtn.textContent : "";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+    }
+    setStatus("Sending enquiry...", "pending");
 
     try {
       const res = await fetch("/api/enquire", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name, email, package: pkg, timeline, message: msg, _gotcha: gotcha, ...attr
+          name, email, service, package: service, timeline, message: msg, _gotcha: gotcha, ...attr, attribution: attr
         })
       });
       const out = await res.json().catch(() => ({}));
+
       if (res.ok && out.confirmed) {
         if (window.ANEXTVID_ANALYTICS) {
           window.ANEXTVID_ANALYTICS.track("form_confirmed", {
-            selected_package: pkg,
+            selected_package: service,
             timeline
           });
         }
-        if (statusEl) statusEl.textContent = "Enquiry received! Jahronimo will reply shortly.";
+        setStatus("Enquiry received! Jahronimo will reply shortly.", "success");
         form.reset();
         return;
       }
-    } catch {}
 
-    // Clean fallback if running locally without Pages Functions or before RESEND_API_KEY is set
-    const text = encodeURIComponent(`Hi Jahronimo, I'm ${name} (${email}).\nService: ${pkg}\nTimeline: ${timeline}\n\n${msg}`);
+      // Surface 4xx validation/verification errors directly instead of masking with fallback
+      if (res.status >= 400 && res.status < 500 && out.error) {
+        setStatus(out.error, "error");
+        return;
+      }
+    } catch {
+      // Network or local static server error — fall through to direct contact links
+    } finally {
+      isSubmitting = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = origBtnText;
+      }
+    }
+
+    // Clean fallback if running locally without Pages Functions or if upstream delivery fails (502/503)
+    const sourceHost = attr.referrer
+      ? (() => { try { return new URL(attr.referrer).hostname; } catch { return attr.referrer; } })()
+      : "";
+    const sourceLabel = attr.utm_source || attr.source_channel || sourceHost;
+    const sourceParts = [
+      sourceLabel ? `Source: ${sourceLabel}` : "",
+      attr.landing_page && attr.landing_page !== "/" ? `Page: ${attr.landing_page}` : ""
+    ].filter(Boolean);
+    const sourceSuffix = sourceParts.length ? `\n[${sourceParts.join(" | ")}]` : "";
+    const text = encodeURIComponent(`Hi Jahronimo, I'm ${name} (${email}).\nService: ${service}\nTimeline: ${timeline}\n\n${msg}${sourceSuffix}`);
     if (statusEl) {
-      statusEl.innerHTML = `Send directly via <a href="https://wa.me/447538068550?text=${text}" target="_blank" rel="noopener">WhatsApp</a> or <a href="mailto:Anextvid@gmail.com?subject=${encodeURIComponent("ANEXTVID Enquiry - " + name)}&body=${text}">Anextvid@gmail.com</a>.`;
+      statusEl.dataset.state = "fallback";
+      statusEl.innerHTML = `Direct send unavailable right now — send via <a href="https://wa.me/447538068550?text=${text}" target="_blank" rel="noopener">WhatsApp</a> or <a href="mailto:Anextvid@gmail.com?subject=${encodeURIComponent("ANEXTVID Enquiry - " + name)}&body=${text}">Anextvid@gmail.com</a>.`;
     }
   });
 };

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Page Not Found | ANEXTVID</title>
+  <meta name="robots" content="noindex, follow" />
+  <link rel="icon" type="image/png" href="/assets/images/anextvid.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/shared/tokens.css" />
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .not-found-wrap {
+      min-height: calc(100vh - 160px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 20px;
+      text-align: center;
+    }
+    .not-found-card {
+      max-width: 620px;
+      padding: 48px 32px;
+      border-radius: 20px;
+      background: rgba(19, 10, 32, 0.85);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+    .not-found-code {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(3.5rem, 10vw, 6rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #f8f5f9 0%, #a78bfa 60%, #60a5fa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0 0 16px;
+    }
+    .not-found-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand" aria-label="ANEXTVID Home" style="display:flex;align-items:center;text-decoration:none;">
+        <img src="/assets/images/anextvid.png" alt="ANEXTVID" width="140" height="34" />
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/watch/showreel/">Showreel</a>
+        <a href="/#selected-work">Selected Work</a>
+        <a href="/#contact" class="btn btn-neon">Book a scoping call</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="not-found-wrap">
+    <div class="not-found-card">
+      <p class="eyebrow">Signal Lost • Frame Missing</p>
+      <h1 class="not-found-code">404</h1>
+      <p class="lead" style="margin:0 auto;">This page isn't in the timeline. It may have moved or been archived—jump back to the showreel or start a project brief below.</p>
+      <div class="not-found-actions">
+        <a href="/" class="btn btn-neon">Back to Home →</a>
+        <a href="/watch/showreel/" class="btn btn-ghost">Watch Showreel</a>
+        <a href="/#contact" class="btn btn-ghost">Start a Brief</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="mega-footer">
+    <div class="container">
+      <div class="footer-row">
+        <span>© 2026 ANEXTVID • London &amp; Brighton, UK • <a href="mailto:anextvid@gmail.com">anextvid@gmail.com</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,403 @@
+/* ANEXTVID Homepage Orchestration, Intake Wizard, Filters, 3D Tilt, Magnetic Cursor & Sound UX */
+(function () {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+
+  // --- Optional Studio Sound UX (Web Audio API, off by default until toggled) ---
+  const SoundFX = (() => {
+    let enabled = false;
+    let ctx = null;
+    try {
+      enabled = localStorage.getItem("anextvid_sound") === "on";
+    } catch {}
+
+    const ensureCtx = () => {
+      if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        ctx = new AC();
+      }
+      if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    };
+
+    const playTone = (freq, duration, gainVal) => {
+      if (!enabled || reduceMotion) return;
+      const audio = ensureCtx();
+      if (!audio) return;
+      try {
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audio.currentTime);
+        gain.gain.setValueAtTime(gainVal, audio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start();
+        osc.stop(audio.currentTime + duration);
+      } catch {}
+    };
+
+    return {
+      isEnabled: () => enabled,
+      toggle: () => {
+        enabled = !enabled;
+        try { localStorage.setItem("anextvid_sound", enabled ? "on" : "off"); } catch {}
+        if (enabled) playTone(520, 0.08, 0.035);
+        return enabled;
+      },
+      click: () => playTone(440, 0.055, 0.025),
+      hover: () => playTone(620, 0.035, 0.012)
+    };
+  })();
+
+  function initHeaderUtilities() {
+    const soundBtn = document.getElementById("sound-toggle");
+    if (soundBtn) {
+      const syncSound = () => {
+        const on = SoundFX.isEnabled();
+        soundBtn.textContent = on ? "Sound: On" : "Sound: Off";
+        soundBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      };
+      syncSound();
+      soundBtn.addEventListener("click", () => {
+        SoundFX.toggle();
+        syncSound();
+      });
+    }
+
+    const themeBtn = document.getElementById("theme-toggle");
+    const THEMES = ["rich-purple", "blue-dark", "blue-light"];
+    const LABELS = { "rich-purple": "Violet", "blue-dark": "Cobalt", "blue-light": "Daylight" };
+    if (themeBtn) {
+      let current = "rich-purple";
+      try {
+        const saved = localStorage.getItem("anextvid_theme");
+        if (saved && THEMES.includes(saved)) current = saved;
+      } catch {}
+      const applyTheme = (t) => {
+        document.documentElement.setAttribute("data-anext-theme", t);
+        themeBtn.textContent = `Theme: ${LABELS[t] || t}`;
+        try { localStorage.setItem("anextvid_theme", t); } catch {}
+      };
+      applyTheme(current);
+      themeBtn.addEventListener("click", () => {
+        const next = THEMES[(THEMES.indexOf(current) + 1) % THEMES.length];
+        current = next;
+        applyTheme(current);
+        SoundFX.click();
+      });
+    }
+
+    document.querySelectorAll(".btn, .filter-pill, .wizard-pill").forEach((el) => {
+      el.addEventListener("click", () => SoundFX.click());
+    });
+  }
+
+  // --- 3D Perspective Tilt & Cursor-Tracking 1px Spotlight Border ---
+  function initSpotlightAndTilt(selector) {
+    if (reduceMotion || coarsePointer) return;
+    document.querySelectorAll(selector).forEach((card) => {
+      if (card.dataset.tiltBound) return;
+      card.dataset.tiltBound = "1";
+      card.addEventListener("pointermove", (e) => {
+        if (e.pointerType && e.pointerType !== "mouse") return;
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rx = ((y / rect.height) - 0.5) * -5.5;
+        const ry = ((x / rect.width) - 0.5) * 5.5;
+        card.style.setProperty("--mx", `${x}px`);
+        card.style.setProperty("--my", `${y}px`);
+        card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.transform = "";
+      });
+    });
+  }
+
+  // --- Magnetic "PLAY REEL" Cursor ---
+  function initMagneticCursor() {
+    if (reduceMotion || coarsePointer) return;
+    const cursor = document.createElement("div");
+    cursor.className = "av-mag-cursor";
+    cursor.setAttribute("aria-hidden", "true");
+    cursor.textContent = "PLAY REEL";
+    document.body.appendChild(cursor);
+
+    let cx = -200, cy = -200, tx = -200, ty = -200;
+    let active = false;
+    let raf = null;
+
+    const tick = () => {
+      cx += (tx - cx) * 0.22;
+      cy += (ty - cy) * 0.22;
+      cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0) scale(${active ? 1 : 0.6})`;
+      if (active || Math.abs(tx - cx) > 0.5) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        raf = null;
+      }
+    };
+
+    document.addEventListener("pointermove", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      const target = e.target.closest("#v2-hero-feature, .yt-thumb");
+      if (target && !target.dataset.playing) {
+        active = true;
+        cursor.classList.add("is-active");
+        tx = e.clientX;
+        ty = e.clientY;
+        if (!raf) raf = requestAnimationFrame(tick);
+      } else if (active) {
+        active = false;
+        cursor.classList.remove("is-active");
+      }
+    }, { passive: true });
+  }
+
+  // --- Selected Work Grid + URL-Synced Category Filter ---
+  async function initSelectedWork() {
+    const ytEl = document.getElementById("yt-v2");
+    if (!ytEl) return;
+
+    let projects = [];
+    try {
+      const res = await fetch("./shared/projects.json");
+      if (res.ok) projects = await res.json();
+    } catch {}
+
+    if (!Array.isArray(projects) || !projects.length) {
+      if (window.ANEXTVID_DATA?.videos?.youtube) {
+        projects = [
+          { ...window.ANEXTVID_DATA.videos.youtube[2], filterKey: "b2b", url: "./work/founder-b2b-system/", mediaId: window.ANEXTVID_DATA.videos.youtube[2].id },
+          { ...window.ANEXTVID_DATA.videos.youtube[1], filterKey: "commercial", url: "./work/commercial-social-campaign/", mediaId: window.ANEXTVID_DATA.videos.youtube[1].id },
+          { ...window.ANEXTVID_DATA.videos.youtube[3], filterKey: "production", url: "./work/founder-b2b-system/", mediaId: window.ANEXTVID_DATA.videos.youtube[3].id },
+          { ...window.ANEXTVID_DATA.videos.youtube[4], filterKey: "post", url: "./work/commercial-social-campaign/", mediaId: window.ANEXTVID_DATA.videos.youtube[4].id }
+        ];
+      }
+    }
+
+    const filterBtns = document.querySelectorAll("[data-work-filter]");
+    const params = new URLSearchParams(window.location.search);
+    let activeFilter = params.get("cat") || "all";
+
+    const render = (cat) => {
+      activeFilter = cat;
+      filterBtns.forEach((btn) => {
+        const isMatch = btn.dataset.workFilter === cat;
+        btn.classList.toggle("is-active", isMatch);
+        btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
+      });
+
+      const visible = cat === "all" ? projects : projects.filter((p) => p.filterKey === cat);
+      ytEl.innerHTML = visible.map((p) => {
+        const vidId = p.mediaId || p.id;
+        const href = p.url && p.url.startsWith("/") ? `.${p.url}` : (p.url || "./work/founder-b2b-system/");
+        return `
+          <article class="yt-card spotlight-card" data-cat="${p.filterKey || "all"}">
+            <a href="${href}" class="yt-thumb" style="display:block;text-decoration:none;">
+              <img src="https://i.ytimg.com/vi/${vidId}/hqdefault.jpg" alt="${p.title}" width="480" height="360" loading="lazy" />
+              <span class="yt-play" aria-hidden="true">→</span>
+            </a>
+            <div class="yt-meta">
+              <span class="yt-cat">${p.category}</span>
+              <h3>${p.title}</h3>
+              ${p.brief ? `<p class="yt-brief">${p.brief}</p>` : ""}
+              <div class="yt-card-actions">
+                <button type="button" class="yt-action-btn yt-action-btn--play js-play-card" data-yt-id="${vidId}" data-title="${p.title}">Watch film</button>
+                <a href="${href}" class="yt-action-btn yt-action-btn--case">Read case study →</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      ytEl.querySelectorAll(".js-play-card").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          SoundFX.click();
+          const card = btn.closest(".yt-card");
+          const thumb = card.querySelector(".yt-thumb");
+          if (window.mountTrackedYouTube) window.mountTrackedYouTube(thumb, btn.dataset.ytId, btn.dataset.title);
+        });
+      });
+
+      initSpotlightAndTilt(".yt-card");
+    };
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextCat = btn.dataset.workFilter || "all";
+        const url = new URL(window.location.href);
+        if (nextCat === "all") url.searchParams.delete("cat");
+        else url.searchParams.set("cat", nextCat);
+        window.history.replaceState({}, "", url.toString());
+        render(nextCat);
+        SoundFX.click();
+      });
+    });
+
+    render(activeFilter);
+  }
+
+  // --- 3-Step Branched Project Intake Wizard ---
+  function initIntakeWizard() {
+    const form = document.getElementById("contact-v2");
+    if (!form) return;
+
+    const steps = Array.from(form.querySelectorAll(".wizard-step"));
+    const dots = Array.from(form.querySelectorAll("[data-step-dot]"));
+    if (!steps.length) return;
+
+    let currentStep = 1;
+    const pkgSelect = form.querySelector("#package");
+    const timelineInput = form.querySelector("#c-timeline");
+    const budgetInput = form.querySelector("#c-budget");
+    const summaryEl = form.querySelector("#wizard-summary");
+
+    const showStep = (n) => {
+      currentStep = Math.max(1, Math.min(steps.length, n));
+      steps.forEach((s) => {
+        const idx = parseInt(s.dataset.step, 10);
+        s.hidden = idx !== currentStep;
+      });
+      dots.forEach((d) => {
+        const idx = parseInt(d.dataset.stepDot, 10);
+        d.classList.toggle("is-active", idx === currentStep);
+        d.classList.toggle("is-done", idx < currentStep);
+      });
+      if (currentStep === 3 && summaryEl) {
+        const pkgLabel = pkgSelect?.options[pkgSelect.selectedIndex]?.text || "Not selected";
+        const tl = timelineInput?.value || "Flexible";
+        const bg = budgetInput?.value || "To scope";
+        summaryEl.textContent = `${pkgLabel} • ${tl} • ${bg}`;
+      }
+    };
+
+    form.querySelectorAll("[data-pkg-pick]").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        form.querySelectorAll("[data-pkg-pick]").forEach((p) => p.classList.remove("is-selected"));
+        pill.classList.add("is-selected");
+        if (pkgSelect) pkgSelect.value = pill.dataset.pkgPick;
+        SoundFX.click();
+      });
+    });
+
+    form.querySelectorAll("[data-timeline-pick]").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        form.querySelectorAll("[data-timeline-pick]").forEach((p) => p.classList.remove("is-selected"));
+        pill.classList.add("is-selected");
+        if (timelineInput) timelineInput.value = pill.dataset.timelinePick;
+        SoundFX.click();
+      });
+    });
+
+    form.querySelectorAll("[data-budget-pick]").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        form.querySelectorAll("[data-budget-pick]").forEach((p) => p.classList.remove("is-selected"));
+        pill.classList.add("is-selected");
+        if (budgetInput) budgetInput.value = pill.dataset.budgetPick;
+        SoundFX.click();
+      });
+    });
+
+    form.querySelectorAll("[data-wizard-next]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showStep(currentStep + 1);
+        SoundFX.click();
+      });
+    });
+
+    form.querySelectorAll("[data-wizard-prev]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showStep(currentStep - 1);
+        SoundFX.click();
+      });
+    });
+
+    showStep(1);
+  }
+
+  // --- Boot ---
+  window.addEventListener("DOMContentLoaded", () => {
+    if (window.initMobileNav) window.initMobileNav("menu-toggle", "primary-nav");
+    if (window.initKineticHero) window.initKineticHero(".js-kinetic-hero", "blur-rise");
+    if (window.initHeroMediaToggle) window.initHeroMediaToggle("v2-hero-video", "hero-video-toggle");
+    if (window.initPausableTicker) window.initPausableTicker("v2-ticker-track", "ticker-toggle");
+    if (window.initFounderPortraitStudy) window.initFounderPortraitStudy("founder-portrait-stage");
+    if (window.initContactForm) window.initContactForm("#contact-v2");
+
+    initHeaderUtilities();
+    initIntakeWizard();
+    initSelectedWork();
+    initSpotlightAndTilt(".step-card, .bento-card");
+    initMagneticCursor();
+
+    const feat = document.getElementById("v2-hero-feature");
+    if (feat) {
+      const playFeat = () => {
+        if (feat.dataset.playing) return;
+        feat.dataset.playing = "1";
+        if (window.mountTrackedYouTube) window.mountTrackedYouTube(feat, feat.dataset.ytId, "ANEXTVID Featured Showreel");
+      };
+      feat.addEventListener("click", playFeat);
+      feat.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); playFeat(); } });
+    }
+
+    // Terms & Privacy dialog
+    const dialog = document.getElementById("legal-dialog");
+    const dTitle = document.getElementById("legal-dialog-title");
+    const dBody = document.getElementById("legal-dialog-body");
+    const dClose = document.getElementById("legal-dialog-close");
+    if (dialog && dClose) dClose.addEventListener("click", () => dialog.close());
+    const termsBtn = document.getElementById("terms-open-btn");
+    const privacyBtn = document.getElementById("privacy-open-btn");
+    if (termsBtn && dialog && window.ANEXTVID_DATA) {
+      termsBtn.addEventListener("click", () => {
+        dTitle.textContent = "Terms & Conditions";
+        dBody.innerHTML = window.ANEXTVID_DATA.termsHtml;
+        dialog.showModal();
+      });
+    }
+    if (privacyBtn && dialog) {
+      privacyBtn.addEventListener("click", () => {
+        dTitle.textContent = "Privacy & Cookieless Analytics";
+        dBody.innerHTML = "<p>ANEXTVID uses privacy-first, cookieless behavioural analytics (no tracking cookies, no PII). You can opt out anytime.</p>";
+        dialog.showModal();
+      });
+    }
+
+    if (!reduceMotion && window.gsap && window.ScrollTrigger) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+      if (feat) {
+        window.gsap.fromTo(feat,
+          { width: "92%", borderRadius: "24px", boxShadow: "0 20px 50px rgba(0, 0, 0, 0.55)" },
+          { width: "100%", borderRadius: "10px", boxShadow: "0 28px 80px rgba(124, 58, 237, 0.35)", ease: "none",
+            scrollTrigger: { trigger: "#hero-feature", start: "top 88%", end: "center 52%", scrub: 0.55 } }
+        );
+      }
+      window.gsap.utils.toArray(".js-mask-heading .mask-inner").forEach((el) => {
+        window.gsap.fromTo(el, { yPercent: 105, clipPath: "inset(0 0 100% 0)" }, {
+          yPercent: 0, clipPath: "inset(0 0 0% 0)", duration: 0.7, ease: "power3.out",
+          scrollTrigger: { trigger: el.closest("h2"), start: "top 88%", toggleActions: "play none none reverse" }
+        });
+      });
+      const assembleItems = window.gsap.utils.toArray(".js-assemble-item");
+      const drawEls = window.gsap.utils.toArray("#v2-assemble .js-draw");
+      drawEls.forEach((el) => {
+        if (typeof el.getTotalLength === "function") {
+          const len = Math.ceil(el.getTotalLength());
+          el.style.strokeDasharray = len;
+          el.style.strokeDashoffset = len;
+        }
+      });
+      if (assembleItems.length) {
+        const tl = window.gsap.timeline({ scrollTrigger: { trigger: "#v2-assemble", start: "top 86%", end: "center 48%", scrub: 0.7 } });
+        tl.from(assembleItems, { y: 36, opacity: 0.25, scale: 0.95, stagger: 0.08 }, 0);
+        if (drawEls.length) tl.to(drawEls, { strokeDashoffset: 0, stagger: 0.015, ease: "none" }, 0.05);
+      }
+      window.gsap.to("#v2-progress", { scaleX: 1, ease: "none", scrollTrigger: { trigger: document.documentElement, start: "top top", end: "bottom bottom", scrub: true } });
+    }
+  });
+})();

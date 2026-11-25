@@ -1,8 +1,16 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 
-# Allow OpenAI ChatGPT Search citations
+# Allow LinkedIn link-card & social crawlers
+User-agent: LinkedInBot
+Allow: /
+
+# Allow AI search citation bots
 User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
 Allow: /
 
 # Opt out of AI model training crawls (change to Allow: / if you want to opt in)

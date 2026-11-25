@@ -3,15 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ANEXTVID — B2B Video Production, SaaS Demos &amp; LinkedIn Content | Brighton &amp; UK</title>
-  <meta name="description" content="Brighton & UK B2B video production, SaaS product demos, photography and LinkedIn content for busy founders. 12-month partnerships, quarterly sprints and one-off productions." />
+  <title>ANEXTVID — B2B Video Production, SaaS Demos &amp; LinkedIn Content | London &amp; Brighton</title>
+  <meta name="description" content="London & Brighton B2B video production, SaaS product demos, photography and LinkedIn content for busy founders. 12-month partnerships, quarterly sprints and one-off shoots." />
   <link rel="canonical" href="https://anextvid.com/" />
   <meta name="robots" content="index, follow" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="ANEXTVID — B2B Video, SaaS Demos &amp; LinkedIn Content" />
-  <meta property="og:description" content="Turn the work you already do into vertical clips, YouTube videos, brand films, SaaS product demos and photography. Brighton & UK." />
+  <meta property="og:site_name" content="ANEXTVID" />
+  <meta property="og:locale" content="en_GB" />
+  <meta property="og:title" content="ANEXTVID — B2B Video, SaaS Demos &amp; LinkedIn | London &amp; Brighton" />
+  <meta property="og:description" content="Turn one 2–3 hour shoot a month into B2B brand films, SaaS demos, stills &amp; LinkedIn video. London &amp; Brighton." />
   <meta property="og:url" content="https://anextvid.com/" />
-  <meta property="og:image" content="https://anextvid.com/assets/images/hero-feature.webp" />
+  <meta property="og:image" content="https://anextvid.com/assets/images/og-share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="./assets/images/anextvid.png" />
 
@@ -32,7 +36,7 @@
         "url": "https://anextvid.com/",
         "logo": "https://anextvid.com/assets/images/anextvid.png",
         "image": "https://anextvid.com/assets/images/hero-feature.webp",
-        "description": "B2B video production, SaaS explainer and product demo videos, commercial photography, and LinkedIn content partnerships for founders in Brighton and across the UK.",
+        "description": "B2B video production, SaaS explainer and product demo videos, commercial photography, and LinkedIn content partnerships for founders in London, Brighton and across the UK.",
         "email": "anextvid@gmail.com",
         "telephone": "+447538068550",
         "address": {
@@ -41,7 +45,7 @@
           "addressRegion": "East Sussex",
           "addressCountry": "GB"
         },
-        "areaServed": ["Brighton", "Sussex", "London", "United Kingdom"],
+        "areaServed": ["London", "Greater London", "Brighton", "Sussex", "United Kingdom"],
         "founder": { "@type": "Person", "name": "Jahronimo Ellis" }
       },
       {
@@ -66,6 +70,26 @@
             "@type": "Question",
             "name": "What happens on a discovery call?",
             "acceptedAnswer": { "@type": "Answer", "text": "It is a free, no-pressure 20-minute conversation focused on what you are building, who needs to see it, and whether a 12-month partnership, quarterly sprint or one-off shoot fits best." }
+          },
+          {
+            "@type": "Question",
+            "name": "What if our team isn’t confident on camera or doesn’t have scripts?",
+            "acceptedAnswer": { "@type": "Answer", "text": "You do not need scripts or camera experience. Before shoot day, we run a short prep call to map your talking points and buyer questions, then interview you conversationally on set so your expertise comes across naturally." }
+          },
+          {
+            "@type": "Question",
+            "name": "How does pricing and payment work?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Every engagement is fixed-scope upfront. One-off productions and sprints are booked with a 50% deposit and 50% on completion; 12-month partnerships are billed on an agreed monthly schedule confirmed during your 20-minute scoping call." }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you film in London, or only in Brighton?",
+            "acceptedAnswer": { "@type": "Answer", "text": "We operate seamlessly across London and Brighton. Based in Brighton—roughly an hour by train from Central London—we film on-site at London offices, fintech/SaaS hubs, and hired London studios with zero friction, alongside Sussex, wider UK, and remote SaaS demo production." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can you film SaaS product demos if we don’t have a physical product or office?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. We combine crisp screen capture of your live UI, clean motion graphics, and founder voiceover or studio-lit talking-head segments so complex software feels clear and tangible to buyers." }
           }
         ]
       }
@@ -87,7 +111,9 @@
         <a href="#who-how">How It Works</a>
         <a href="#selected-work">Selected Work</a>
         <a href="#faq">FAQ</a>
-        <a href="#contact" class="btn btn-neon" data-track-cta="header_talk_project">Talk through a project</a>
+        <button type="button" id="sound-toggle" class="nav-util-btn" aria-pressed="false" title="Toggle subtle UI sound">Sound: Off</button>
+        <button type="button" id="theme-toggle" class="nav-util-btn" title="Cycle studio color theme">Theme: Violet</button>
+        <a href="#contact" class="btn btn-neon" data-track-cta="header_talk_project">Book a scoping call</a>
       </nav>
     </div>
   </header>
@@ -97,31 +123,32 @@
       <video id="v2-hero-video" class="hero-video" autoplay muted loop playsinline preload="metadata" poster="./assets/images/about-us.png">
         <source src="./assets/videos/hero-loop.mp4" type="video/mp4" />
       </video>
+      <canvas id="hero-webgl-canvas" class="hero-webgl-canvas" aria-hidden="true"></canvas>
       <div class="hero-scrim"></div>
       <button type="button" id="hero-video-toggle" class="hero-media-toggle" aria-pressed="false" aria-controls="v2-hero-video">Pause background</button>
 
       <div class="container hero-content">
-        <p class="eyebrow" style="margin-bottom:14px;">Brighton &amp; UK • B2B Video Production, SaaS Demos &amp; LinkedIn</p>
+        <p class="eyebrow" style="margin-bottom:14px;">London &amp; Brighton • B2B Video, SaaS Demos &amp; LinkedIn Content</p>
         <h1 class="js-kinetic-hero">
-          <span class="word">Show the work</span> <span class="word">you’re already doing.</span> <span class="word">Build trust</span> <span class="word accent-word">every month.</span>
+          <span class="word">Turn one shoot</span> <span class="word">a month into</span> <span class="word">B2B video</span> <span class="word accent-word">buyers trust.</span>
         </h1>
-        <p class="hero-sub">We help founders and B2B teams turn real work into corporate brand films, SaaS product demos, photography and LinkedIn content—scoped around your calendar.</p>
+        <p class="hero-sub">We help London and Brighton B2B founders and SaaS teams turn real expertise into brand films, product demos, photography and LinkedIn video—batch-filmed at your office or studio around your calendar.</p>
         <div class="hero-cta">
-          <a href="#contact" class="btn btn-neon" data-track-cta="hero_talk_project">Talk through a project</a>
+          <a href="#contact" class="btn btn-neon" data-track-cta="hero_talk_project">Scope your project</a>
           <a href="#selected-work" class="btn btn-ghost" data-track-cta="hero_see_work">See Selected Work</a>
         </div>
         <div class="clarity-strip">
           <div class="clarity-box js-clarity-box">
             <strong>12-Month Partnership</strong>
-            <span>Ongoing LinkedIn, YouTube &amp; web content</span>
+            <span>Monthly LinkedIn, YouTube &amp; web assets</span>
           </div>
           <div class="clarity-box js-clarity-box">
-            <strong>Campaign Sprints &amp; One-Offs</strong>
-            <span>Brand films, SaaS demos &amp; photography</span>
+            <strong>Sprints &amp; One-Off Shoots</strong>
+            <span>Flagship brand films, SaaS demos &amp; stills</span>
           </div>
           <div class="clarity-box js-clarity-box">
-            <strong>Scope Agreed in Discovery</strong>
-            <span>Built around your real calendar</span>
+            <strong>London &amp; Brighton On-Site</strong>
+            <span>2–3 hrs on camera; 5–10 day turnaround</span>
           </div>
         </div>
       </div>
@@ -187,56 +214,56 @@
     <section id="who-how" class="section" style="background:#080510;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);">
       <div class="container">
         <div class="section-head">
-          <p class="eyebrow">Founder Spotlight &amp; Ways To Work Together</p>
-          <h2 class="js-mask-heading"><span class="mask-inner">Led by Jahronimo Ellis in Brighton</span></h2>
-          <p class="lead" style="margin-top:10px;">Whether you need a 12-month content partner, a quarterly campaign sprint, or one flagship video, we agree the exact scope in discovery.</p>
+          <p class="eyebrow">Your Producer &amp; Director • London &amp; Brighton</p>
+          <h2 class="js-mask-heading"><span class="mask-inner">Directed by Jahronimo Ellis—built for busy founders</span></h2>
+          <p class="lead" style="margin-top:10px;">I’m Jahronimo Ellis, founder of ANEXTVID (and creative studio THEBOLDEST.). Based in Brighton—under an hour from Central London—we film seamlessly across London offices, Brighton studios and UK-wide. I handle the prep, lighting, interviewing and edit direction personally so you walk away with sharp commercial assets without wasted shoot days.</p>
         </div>
 
         <div class="founder-study">
           <div class="founder-portrait-stage" id="founder-portrait-stage">
             <div class="founder-layer-bg" aria-hidden="true"></div>
             <img src="./assets/images/about-us.png" alt="Jahronimo Ellis, founder of ANEXTVID" class="founder-layer-fg" width="800" height="1000" loading="lazy" />
-            <div class="founder-depth-badge">Jahronimo Ellis • Brighton, UK</div>
+            <div class="founder-depth-badge">Jahronimo Ellis • London &amp; Brighton</div>
           </div>
 
           <div>
-            <p class="lead" style="margin-bottom:8px;">Start with one conversation around what you’re building, who needs to see it, and what fits your team right now.</p>
+            <p class="lead" style="margin-bottom:8px;">Start with one 20-minute scoping conversation around what you’re building, who needs to see it, and what fits your team right now.</p>
             <div class="offer-routes--three">
               <article class="offer-route-card offer-route-card--primary">
                 <div>
-                  <span class="offer-badge">Main Ongoing Offer</span>
+                  <span class="offer-badge">Most Popular • Ongoing</span>
                   <h3>12-Month Partnership</h3>
-                  <p style="margin-top:6px;color:var(--text-secondary);">Batch-filmed LinkedIn clips, YouTube episodes and stills every month around your diary.</p>
+                  <p style="margin-top:6px;color:var(--text-secondary);">A steady monthly engine of LinkedIn clips, YouTube videos and editorial stills—batch-filmed in 2–3 hours a month.</p>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <a href="./services/12-month-content-partnership/" class="btn btn-ghost" style="width:100%;">How 12 months work →</a>
+                  <a href="./services/12-month-content-partnership/" class="btn btn-ghost" style="width:100%;">Explore 12-month partnership →</a>
                 </div>
               </article>
 
               <article class="offer-route-card">
                 <div>
-                  <span class="offer-badge">Flexible Middle Route</span>
+                  <span class="offer-badge">1–3 Month Sprint</span>
                   <h3>Campaign Sprints</h3>
-                  <p style="margin-top:6px;color:var(--text-secondary);">Focused 1–3 month launches for product releases, events or hiring pushes.</p>
+                  <p style="margin-top:6px;color:var(--text-secondary);">Targeted multi-asset production for a product launch, fundraising round, event or hiring push.</p>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <a href="#contact" class="btn btn-ghost" style="width:100%;" data-track-cta="offer_sprint_enquire">Scope a sprint →</a>
+                  <a href="#contact" class="btn btn-ghost" style="width:100%;" data-track-cta="offer_sprint_enquire">Scope a campaign sprint →</a>
                 </div>
               </article>
 
               <article class="offer-route-card">
                 <div>
-                  <span class="offer-badge">Single Project</span>
+                  <span class="offer-badge">Fixed-Scope Project</span>
                   <h3>One-Off Production</h3>
-                  <p style="margin-top:6px;color:var(--text-secondary);">One flagship brand film, SaaS product demo, interview or photography day.</p>
+                  <p style="margin-top:6px;color:var(--text-secondary);">One high-craft asset—a homepage brand film, SaaS product demo, founder interview or photography day.</p>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <a href="./services/one-off-production/" class="btn btn-ghost" style="width:100%;">See one-off scope →</a>
+                  <a href="./services/one-off-production/" class="btn btn-ghost" style="width:100%;">See one-off deliverables →</a>
                 </div>
               </article>
             </div>
             <div style="margin-top:16px;text-align:center;">
-              <a href="#contact" class="btn btn-neon" data-track-cta="offer_12m_enquire">Talk through a project</a>
+              <a href="#contact" class="btn btn-neon" data-track-cta="offer_12m_enquire">Book a 20-min scoping call</a>
             </div>
           </div>
         </div>
@@ -248,7 +275,14 @@
       <div class="container">
         <div class="section-head">
           <p class="eyebrow">Selected Work</p>
-          <h2 class="js-mask-heading"><span class="mask-inner">Watch the film or read the full case study</span></h2>
+          <h2 class="js-mask-heading"><span class="mask-inner">Proof in the frame: watch the films and how they were built</span></h2>
+          <div class="work-filters" role="group" aria-label="Filter work by category">
+            <button type="button" class="filter-pill is-active" data-work-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-pill" data-work-filter="b2b" aria-pressed="false">B2B &amp; LinkedIn</button>
+            <button type="button" class="filter-pill" data-work-filter="commercial" aria-pressed="false">Commercial</button>
+            <button type="button" class="filter-pill" data-work-filter="production" aria-pressed="false">Production</button>
+            <button type="button" class="filter-pill" data-work-filter="post" aria-pressed="false">Post-Production</button>
+          </div>
         </div>
         <div class="yt-grid" id="yt-v2" style="margin-top:24px;"></div>
       </div>
@@ -279,6 +313,22 @@
             <summary>What happens on a discovery call?</summary>
             <p><strong>A free, 20-minute scoping conversation</strong>—no hard pitch. We cover what your business is building, who needs to see it, your timeline, and whether a 12-month partnership, campaign sprint or one-off shoot fits best.</p>
           </details>
+          <details class="faq-item">
+            <summary>What if our team isn’t confident on camera or doesn’t have scripts?</summary>
+            <p><strong>You don’t need scripts or camera experience.</strong> Before shoot day, we run a short prep call to map your talking points and buyer questions. On set, Jahronimo interviews you conversationally so your expertise comes across naturally—never stiff or rehearsed.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How does pricing and payment work?</summary>
+            <p><strong>Every engagement is fixed-scope upfront</strong>—no surprise day-rate overruns. One-off productions and sprints are booked with a 50% deposit and 50% on completion; 12-month partnerships are billed on an agreed monthly schedule confirmed on your 20-minute scoping call.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Do you film in London, or only in Brighton?</summary>
+            <p><strong>We operate seamlessly across London and Brighton.</strong> Based in Brighton—roughly an hour by train from Central London—we film on-site at London offices, fintech/SaaS hubs, or hired London studios with zero friction. We also cover Sussex, the wider UK, and remote SaaS demos for distributed teams.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can you film SaaS product demos if we don’t have a physical product or office?</summary>
+            <p><strong>Yes.</strong> We combine crisp screen capture of your live UI, clean motion graphics, and founder voiceover or studio-lit talking-head segments—so complex software feels clear and tangible to buyers in under 90 seconds.</p>
+          </details>
         </div>
       </div>
     </section>
@@ -287,33 +337,85 @@
       <div class="container contact-centered">
         <div class="contact-details">
           <p class="eyebrow">Discovery Conversation</p>
-          <h2 class="js-mask-heading"><span class="mask-inner">What are you working on?</span></h2>
-          <p class="lead">Share what you’re building, who needs to see it and what time you can commit.</p>
+          <h2 class="js-mask-heading"><span class="mask-inner">Tell us what you’re building</span></h2>
+          <p class="lead">Share your goal, target audience and timeline—whether you’re scaling <a href="./services/b2b-linkedin-content/" style="color:var(--violet-soft);text-decoration:underline;">LinkedIn B2B video</a> or launching a <a href="./services/saas-product-demo-videos/" style="color:var(--violet-soft);text-decoration:underline;">SaaS product demo</a>. Jahronimo replies within 1 working day with clear next steps.</p>
         </div>
         <form id="contact-v2" class="form js-contact-form" novalidate>
           <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;" aria-hidden="true" />
-          <div class="form-row">
-            <label for="c-name">Your name *</label>
-            <input id="c-name" name="name" type="text" required placeholder="Alex Morgan" />
+
+          <div class="wizard-progress" aria-label="Brief progress">
+            <span class="wizard-dot is-active" data-step-dot="1">1. Engagement</span>
+            <span class="wizard-dot" data-step-dot="2">2. Timeline</span>
+            <span class="wizard-dot" data-step-dot="3">3. Details</span>
           </div>
-          <div class="form-row">
-            <label for="c-email">Work email *</label>
-            <input id="c-email" name="email" type="email" required placeholder="alex@company.com" />
+
+          <div class="wizard-step" data-step="1">
+            <p class="wizard-label">What are you exploring?</p>
+            <div class="wizard-pills">
+              <button type="button" class="wizard-pill is-selected" data-pkg-pick="12-month-partnership">12-Month Content Partnership</button>
+              <button type="button" class="wizard-pill" data-pkg-pick="campaign-sprint">Campaign / Quarterly Sprint</button>
+              <button type="button" class="wizard-pill" data-pkg-pick="one-off-production">One-Off Brand Film / SaaS Demo</button>
+              <button type="button" class="wizard-pill" data-pkg-pick="not-sure">Not sure yet — scope in discovery</button>
+            </div>
+            <div class="form-row" style="margin-top:14px;">
+              <label for="package">Selected engagement</label>
+              <select id="package" name="package">
+                <option value="12-month-partnership">12-Month Content Partnership (Ongoing)</option>
+                <option value="campaign-sprint">Campaign / Quarterly Sprint (1–3 Months)</option>
+                <option value="one-off-production">One-Off Production (Brand Film / Demo / Photo)</option>
+                <option value="not-sure">Not sure yet — let's scope in discovery</option>
+              </select>
+            </div>
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-neon" data-wizard-next>Next: Timeline →</button>
+            </div>
           </div>
-          <div class="form-row">
-            <label for="c-route">What are you exploring?</label>
-            <select id="c-route" name="service">
-              <option value="12-month-partnership">12-Month Content Partnership (Ongoing)</option>
-              <option value="campaign-sprint">Campaign / Quarterly Sprint (1–3 Months)</option>
-              <option value="one-off-production">One-Off Production (Brand Film / Demo / Photo)</option>
-              <option value="not-sure">Not sure yet — let's scope in discovery</option>
-            </select>
+
+          <div class="wizard-step" data-step="2" hidden>
+            <p class="wizard-label">When are you aiming to launch?</p>
+            <div class="wizard-pills">
+              <button type="button" class="wizard-pill is-selected" data-timeline-pick="This month">This month</button>
+              <button type="button" class="wizard-pill" data-timeline-pick="Next 1–2 months">Next 1–2 months</button>
+              <button type="button" class="wizard-pill" data-timeline-pick="Q1 / Q2 planning">Next quarter</button>
+              <button type="button" class="wizard-pill" data-timeline-pick="Flexible">Flexible</button>
+            </div>
+            <input type="hidden" id="c-timeline" name="timeline" value="This month" />
+
+            <p class="wizard-label" style="margin-top:16px;">Indicative budget comfort</p>
+            <div class="wizard-pills">
+              <button type="button" class="wizard-pill" data-budget-pick="£1.5k–£3k">£1.5k–£3k</button>
+              <button type="button" class="wizard-pill is-selected" data-budget-pick="£3k–£6k">£3k–£6k</button>
+              <button type="button" class="wizard-pill" data-budget-pick="£6k+ / Retainer">£6k+ / Retainer</button>
+              <button type="button" class="wizard-pill" data-budget-pick="To scope">To scope on call</button>
+            </div>
+            <input type="hidden" id="c-budget" name="budget" value="£3k–£6k" />
+
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-ghost" data-wizard-prev>← Back</button>
+              <button type="button" class="btn btn-neon" data-wizard-next>Next: Your details →</button>
+            </div>
           </div>
-          <div class="form-row">
-            <label for="c-msg">Project context *</label>
-            <textarea id="c-msg" name="message" rows="4" required placeholder="What you're building, who needs to see it, and target timeline..."></textarea>
+
+          <div class="wizard-step" data-step="3" hidden>
+            <p id="wizard-summary" class="wizard-summary"></p>
+            <div class="form-row">
+              <label for="c-name">Your name *</label>
+              <input id="c-name" name="name" type="text" required placeholder="Alex Morgan" />
+            </div>
+            <div class="form-row">
+              <label for="c-email">Work email *</label>
+              <input id="c-email" name="email" type="email" required placeholder="alex@company.com" />
+            </div>
+            <div class="form-row">
+              <label for="c-msg">Project context *</label>
+              <textarea id="c-msg" name="message" rows="4" required placeholder="What you're building, who needs to see it, and key goals..."></textarea>
+            </div>
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-ghost" data-wizard-prev>← Back</button>
+              <button type="submit" class="btn btn-neon" style="flex:1;justify-content:center;">Send project brief →</button>
+            </div>
           </div>
-          <button type="submit" class="btn btn-neon" style="width:100%;justify-content:center;">Talk through a project</button>
+
           <p class="form-status" role="status" aria-live="polite" style="margin-top:12px;"></p>
         </form>
       </div>
@@ -324,11 +426,13 @@
     <div class="container">
       <div class="mega-wordmark js-footer-wordmark" aria-hidden="true">ANEXTVID</div>
       <div class="footer-row">
-        <span>© 2026 ANEXTVID • Brighton, UK • <a href="mailto:anextvid@gmail.com">anextvid@gmail.com</a></span>
+        <span>© 2026 ANEXTVID • London &amp; Brighton, UK • <a href="mailto:anextvid@gmail.com">anextvid@gmail.com</a></span>
         <div class="footer-links">
           <a href="./services/12-month-content-partnership/">12-Month Partnership</a>
           <a href="./services/one-off-production/">One-Off Production</a>
           <a href="./services/b2b-linkedin-content/">LinkedIn Content</a>
+          <a href="./services/saas-product-demo-videos/">SaaS Demos</a>
+          <a href="./services/video-production-london/">London Production</a>
           <a href="./watch/showreel/">Showreel</a>
           <button type="button" id="terms-open-btn" class="footer-link-btn">Terms</button>
           <button type="button" id="privacy-open-btn" class="footer-link-btn">Privacy</button>
@@ -351,117 +455,7 @@
   <script src="./shared/analytics.js" defer></script>
   <script src="./shared/site-data.js" defer></script>
   <script src="./shared/interactive.js" defer></script>
-  <script>
-    window.addEventListener("DOMContentLoaded", () => {
-      if (window.initMobileNav) window.initMobileNav("menu-toggle", "primary-nav");
-      if (window.initKineticHero) window.initKineticHero(".js-kinetic-hero", "blur-rise");
-      if (window.initHeroMediaToggle) window.initHeroMediaToggle("v2-hero-video", "hero-video-toggle");
-      if (window.initPausableTicker) window.initPausableTicker("v2-ticker-track", "ticker-toggle");
-      if (window.initFounderPortraitStudy) window.initFounderPortraitStudy("founder-portrait-stage");
-      if (window.initContactForm) window.initContactForm("#contact-v2");
-
-      // Selected Work cards with Watch Film + Case Study View Transitions
-      const ytEl = document.getElementById("yt-v2");
-      if (ytEl && window.ANEXTVID_DATA) {
-        const items = [
-          { ...window.ANEXTVID_DATA.videos.youtube[2], href: "./work/founder-b2b-system/", vt: "work-thumb-founder-b2b-system" },
-          { ...window.ANEXTVID_DATA.videos.youtube[1], href: "./work/commercial-social-campaign/", vt: "work-thumb-commercial-social-campaign" },
-          { ...window.ANEXTVID_DATA.videos.youtube[3], href: "./work/founder-b2b-system/", vt: "work-thumb-motion" },
-          { ...window.ANEXTVID_DATA.videos.youtube[4], href: "./work/commercial-social-campaign/", vt: "work-thumb-edit" }
-        ];
-        ytEl.innerHTML = items.map((v) => `
-          <article class="yt-card">
-            <a href="${v.href}" class="yt-thumb" style="display:block;text-decoration:none;">
-              <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}" width="480" height="360" loading="lazy" style="view-transition-name:${v.vt};" />
-              <span class="yt-play" aria-hidden="true">→</span>
-            </a>
-            <div class="yt-meta">
-              <span class="yt-cat">${v.category}</span>
-              <h3>${v.title}</h3>
-              <div class="yt-card-actions">
-                <button type="button" class="yt-action-btn yt-action-btn--play js-play-card" data-yt-id="${v.id}" data-title="${v.title}">Watch film</button>
-                <a href="${v.href}" class="yt-action-btn yt-action-btn--case">Read case study →</a>
-              </div>
-            </div>
-          </article>
-        `).join("");
-
-        ytEl.querySelectorAll(".js-play-card").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const card = btn.closest(".yt-card");
-            const thumb = card.querySelector(".yt-thumb");
-            if (window.mountTrackedYouTube) window.mountTrackedYouTube(thumb, btn.dataset.ytId, btn.dataset.title);
-          });
-        });
-      }
-
-      const feat = document.getElementById("v2-hero-feature");
-      if (feat) {
-        const playFeat = () => {
-          if (feat.dataset.playing) return;
-          feat.dataset.playing = "1";
-          if (window.mountTrackedYouTube) window.mountTrackedYouTube(feat, feat.dataset.ytId, "ANEXTVID Featured Showreel");
-        };
-        feat.addEventListener("click", playFeat);
-        feat.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); playFeat(); } });
-      }
-
-      // Terms & Privacy dialog
-      const dialog = document.getElementById("legal-dialog");
-      const dTitle = document.getElementById("legal-dialog-title");
-      const dBody = document.getElementById("legal-dialog-body");
-      const dClose = document.getElementById("legal-dialog-close");
-      if (dialog && dClose) dClose.addEventListener("click", () => dialog.close());
-      const termsBtn = document.getElementById("terms-open-btn");
-      const privacyBtn = document.getElementById("privacy-open-btn");
-      if (termsBtn && dialog && window.ANEXTVID_DATA) {
-        termsBtn.addEventListener("click", () => {
-          dTitle.textContent = "Terms & Conditions";
-          dBody.innerHTML = window.ANEXTVID_DATA.termsHtml;
-          dialog.showModal();
-        });
-      }
-      if (privacyBtn && dialog) {
-        privacyBtn.addEventListener("click", () => {
-          dTitle.textContent = "Privacy & Cookieless Analytics";
-          dBody.innerHTML = "<p>ANEXTVID uses privacy-first, cookieless behavioural analytics (no tracking cookies, no PII). You can opt out anytime.</p>";
-          dialog.showModal();
-        });
-      }
-
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!reduceMotion && window.gsap && window.ScrollTrigger) {
-        gsap.registerPlugin(ScrollTrigger);
-        if (feat) {
-          gsap.fromTo(feat,
-            { width: "92%", borderRadius: "24px", boxShadow: "0 20px 50px rgba(0, 0, 0, 0.55)" },
-            { width: "100%", borderRadius: "10px", boxShadow: "0 28px 80px rgba(124, 58, 237, 0.35)", ease: "none",
-              scrollTrigger: { trigger: "#hero-feature", start: "top 88%", end: "center 52%", scrub: 0.55 } }
-          );
-        }
-        gsap.utils.toArray(".js-mask-heading .mask-inner").forEach((el) => {
-          gsap.fromTo(el, { yPercent: 105, clipPath: "inset(0 0 100% 0)" }, {
-            yPercent: 0, clipPath: "inset(0 0 0% 0)", duration: 0.7, ease: "power3.out",
-            scrollTrigger: { trigger: el.closest("h2"), start: "top 88%", toggleActions: "play none none reverse" }
-          });
-        });
-        const assembleItems = gsap.utils.toArray(".js-assemble-item");
-        const drawEls = gsap.utils.toArray("#v2-assemble .js-draw");
-        drawEls.forEach((el) => {
-          if (typeof el.getTotalLength === "function") {
-            const len = Math.ceil(el.getTotalLength());
-            el.style.strokeDasharray = len;
-            el.style.strokeDashoffset = len;
-          }
-        });
-        if (assembleItems.length) {
-          const tl = gsap.timeline({ scrollTrigger: { trigger: "#v2-assemble", start: "top 86%", end: "center 48%", scrub: 0.7 } });
-          tl.from(assembleItems, { y: 36, opacity: 0.25, scale: 0.95, stagger: 0.08 }, 0);
-          if (drawEls.length) tl.to(drawEls, { strokeDashoffset: 0, stagger: 0.015, ease: "none" }, 0.05);
-        }
-        gsap.to("#v2-progress", { scaleX: 1, ease: "none", scrollTrigger: { trigger: document.documentElement, start: "top top", end: "bottom bottom", scrub: true } });
-      }
-    });
-  </script>
+  <script src="./shared/home.js" defer></script>
+  <script type="module" src="./shared/webgl-hero.js"></script>
 </body>
 </html>

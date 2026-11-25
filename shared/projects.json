@@ -2,7 +2,8 @@
   {
     "id": "founder-b2b-system",
     "title": "B2B Founder & Brand Production System",
-    "category": "Ongoing B2B & LinkedIn Content",
+    "category": "B2B & LinkedIn",
+    "filterKey": "b2b",
     "brief": "Turn a founder's day-to-day expertise into consistent video, photography, and LinkedIn proof.",
     "role": "Creative direction, on-location cinema shoot, editorial stills, and post-production (Jahronimo Ellis).",
     "deliverables": [
@@ -12,9 +13,63 @@
       "LinkedIn proof posts"
     ],
     "mediaType": "youtube",
-    "mediaId": "Ow0lct6Ft_U",
+    "mediaId": "Z-EjqwN0e5I",
     "poster": "/assets/images/about-us.png",
-    "verifiedResult": "Deployed across website, YouTube, and LinkedIn. (Client-measured metrics pending confirmation.)",
-    "url": "/watch/showreel/"
+    "verifiedResult": "Deployed across website, YouTube, and LinkedIn.",
+    "url": "/work/founder-b2b-system/"
+  },
+  {
+    "id": "commercial-social-campaign",
+    "title": "Commercial & Social Campaign",
+    "category": "Commercial",
+    "filterKey": "commercial",
+    "brief": "High-energy commercial hero film cut into multi-format social assets for product & brand launches.",
+    "role": "Direction, lighting, cinematography, pacing edit, and multi-aspect mastering.",
+    "deliverables": [
+      "16:9 hero campaign film",
+      "9:16 social cutdowns",
+      "Color-graded stills"
+    ],
+    "mediaType": "youtube",
+    "mediaId": "R_Sp1-Hm8zU",
+    "poster": "/assets/images/hero-feature.webp",
+    "verifiedResult": "Delivered in 16:9 and 9:16 masters for paid & organic social.",
+    "url": "/work/commercial-social-campaign/"
+  },
+  {
+    "id": "high-impact-motion",
+    "title": "High-Impact Motion & Storytelling",
+    "category": "Production",
+    "filterKey": "production",
+    "brief": "Dynamic camera movement, kinetic typography, and sound-designed pacing built for retention.",
+    "role": "Cinematography, motion design, and sound-led edit.",
+    "deliverables": [
+      "Hero brand edit",
+      "Motion graphics package",
+      "Sound-designed master"
+    ],
+    "mediaType": "youtube",
+    "mediaId": "QkFMmZKzOAA",
+    "poster": "/assets/images/hero-feature.webp",
+    "verifiedResult": "Featured across ANEXTVID showreel & B2B pitches.",
+    "url": "/work/founder-b2b-system/"
+  },
+  {
+    "id": "creative-direction-edit",
+    "title": "Creative Direction & Edit Showcase",
+    "category": "Post-Production",
+    "filterKey": "post",
+    "brief": "Rhythm-cut post-production combining narrative pacing, custom grade, and crisp audio mix.",
+    "role": "Creative direction, offline/online edit, color grading, and LUFS mastering.",
+    "deliverables": [
+      "Master edit",
+      "Color grade & LUT",
+      "Broadcast-ready audio"
+    ],
+    "mediaType": "youtube",
+    "mediaId": "foie-hJEEoM",
+    "poster": "/assets/images/about-us.png",
+    "verifiedResult": "Showcased in ANEXTVID portfolio.",
+    "url": "/work/commercial-social-campaign/"
   }
 ]

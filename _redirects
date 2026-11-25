@@ -6,7 +6,14 @@
 /gallery-page-2/ /#selected-work 301
 /terms-and-conditions / 301
 /terms-and-conditions/ / 301
+/category/* / 301
+/author/* / 301
+/feed / 301
+/feed/ / 301
 /2024/* / 301
+/v1 / 301
 /v1/* / 301
+/v2 / 301
 /v2/* / 301
+/v3 / 301
 /v3/* / 301
