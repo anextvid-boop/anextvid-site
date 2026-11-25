@@ -19,6 +19,7 @@ export async function onRequestPost(context) {
   const isAllowedHost = (host) =>
     host === "anextvid.com" ||
     host === "www.anextvid.com" ||
+    host === "studio.anextvid.com" ||
     host === "preview.anextpost.com" ||
     host === "studio.anextpost.com" ||
     host.endsWith(".pages.dev") ||
