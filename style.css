@@ -1175,3 +1175,49 @@ button:active {
   .av-mag-cursor { display: none !important; }
   .spotlight-card { transform: none !important; }
 }
+
+/* --- Hero Timecode HUD & Skip Animation Pill --- */
+.hero-hud {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1180px;
+  margin: 22px auto 0;
+  padding: 0 24px;
+  gap: 12px;
+}
+.hero-timecode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgba(167, 139, 250, 0.85);
+  background: rgba(7, 5, 11, 0.65);
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  border-radius: 999px;
+  padding: 6px 12px;
+  backdrop-filter: blur(10px);
+}
+.skip-anim-btn {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #f8f5f9;
+  background: rgba(19, 10, 32, 0.72);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  border-radius: 999px;
+  padding: 6px 14px;
+  backdrop-filter: blur(10px);
+  transition: border-color 0.2s, transform 0.2s, background 0.2s;
+}
+.skip-anim-btn:hover {
+  border-color: #a78bfa;
+  background: rgba(91, 33, 182, 0.45);
+  transform: translateY(-1px);
+}
+@media (max-width: 767px) {
+  .hero-hud { padding: 0 16px; }
+}

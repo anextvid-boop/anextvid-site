@@ -1,5 +1,5 @@
-// Lightweight Three.js Hero Accent: 3D Cinema Prism + GLSL Anamorphic Light-Leak Shader
-// Gracefully skips on reduced-motion, narrow mobile viewports, or WebGL unavailability.
+// Three.js 3D Studio Monolith Flythrough + Light Beams + Bokeh Particles + GLSL Anamorphic Shader
+// Gracefully skips on reduced-motion, narrow mobile viewports (<768px), or WebGL unavailability.
 (async function initHeroWebGL() {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduceMotion || window.innerWidth < 768) return;
@@ -27,21 +27,22 @@
     return;
   }
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-  renderer.setPixelRatio(dpr);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-  camera.position.set(0, 0, 5.2);
+  scene.fog = new THREE.FogExp2(0x07050b, 0.085);
 
-  // 1. Custom GLSL Anamorphic Light-Leak & Subtle Film Grain Backdrop
+  const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 80);
+  camera.position.set(0, 0.3, 8.5);
+
+  // 1. Custom GLSL Anamorphic Light-Leak & Cinema Grain Backdrop
   const shaderUniforms = {
     uTime: { value: 0 },
-    uMouse: { value: new THREE.Vector2(0.5, 0.5) },
-    uResolution: { value: new THREE.Vector2(canvas.clientWidth || 1200, canvas.clientHeight || 700) }
+    uMouse: { value: new THREE.Vector2(0.5, 0.5) }
   };
 
-  const bgGeo = new THREE.PlaneGeometry(14, 8);
   const bgMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -64,70 +65,108 @@
 
       void main() {
         vec2 uv = vUv;
-        float t = uTime * 0.25;
+        float t = uTime * 0.28;
 
-        // Anamorphic violet & electric-blue caustic streaks
-        float streak1 = exp(-abs(uv.y - 0.48 + sin(uv.x * 3.0 + t) * 0.08) * 10.0);
-        float streak2 = exp(-abs(uv.y - 0.56 + cos(uv.x * 2.2 - t * 0.8) * 0.1) * 14.0);
-        float cursorGlow = exp(-distance(uv, uMouse) * 3.8);
+        float streak1 = exp(-abs(uv.y - 0.46 + sin(uv.x * 3.2 + t) * 0.07) * 11.0);
+        float streak2 = exp(-abs(uv.y - 0.55 + cos(uv.x * 2.4 - t * 0.9) * 0.09) * 15.0);
+        float cursorGlow = exp(-distance(uv, uMouse) * 3.4);
 
-        vec3 violet = vec3(0.486, 0.227, 0.929); // #7c3aed
-        vec3 cyanBlue = vec3(0.376, 0.647, 0.980); // #60a5fa
-        vec3 col = violet * (streak1 * 0.28 + cursorGlow * 0.22) + cyanBlue * (streak2 * 0.16);
+        vec3 violet = vec3(0.486, 0.227, 0.929);
+        vec3 cyanBlue = vec3(0.376, 0.647, 0.980);
+        vec3 col = violet * (streak1 * 0.34 + cursorGlow * 0.26) + cyanBlue * (streak2 * 0.22);
 
-        // Subtle cinema grain
         float grain = (hash(uv * 512.0 + fract(uTime)) - 0.5) * 0.035;
         col += grain;
 
-        float alpha = clamp(streak1 * 0.35 + streak2 * 0.25 + cursorGlow * 0.30, 0.0, 0.55);
+        float alpha = clamp(streak1 * 0.38 + streak2 * 0.26 + cursorGlow * 0.32, 0.0, 0.58);
         gl_FragColor = vec4(col, alpha);
       }
     `
   });
-  const bgMesh = new THREE.Mesh(bgGeo, bgMat);
-  bgMesh.position.z = -1.8;
+  const bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(36, 20), bgMat);
+  bgMesh.position.set(0, 0, -14);
   scene.add(bgMesh);
 
-  // 2. 3D Cinema Aperture / Faceted Prism Group
-  const prismGroup = new THREE.Group();
-  prismGroup.position.set(1.65, 0.08, 0);
-  scene.add(prismGroup);
+  // 2. Architectural 3D Monolith Corridor (Quai-style depth + studio rim edges)
+  const worldGroup = new THREE.Group();
+  scene.add(worldGroup);
 
-  const coreGeo = new THREE.OctahedronGeometry(1.05, 0);
-  const coreMat = new THREE.MeshPhysicalMaterial({
-    color: 0x7c3aed,
-    emissive: 0x1e1038,
-    roughness: 0.12,
-    metalness: 0.15,
-    transmission: 0.55,
-    thickness: 1.2,
-    ior: 1.45,
+  const monolithMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0d0718,
+    emissive: 0x16092e,
+    roughness: 0.18,
+    metalness: 0.65,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.08,
-    transparent: true,
-    opacity: 0.88
+    clearcoatRoughness: 0.12
   });
-  const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-  prismGroup.add(coreMesh);
+  const edgeMatViolet = new THREE.LineBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.48 });
+  const edgeMatBlue = new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.38 });
 
-  // Outer wireframe lens ring
-  const wireGeo = new THREE.IcosahedronGeometry(1.42, 0);
-  const wireMat = new THREE.MeshBasicMaterial({
-    color: 0xa78bfa,
-    wireframe: true,
-    transparent: true,
-    opacity: 0.24
+  const monolithSpecs = [
+    { x: 2.3, y: -0.2, z: 2.8, w: 0.95, h: 4.4, d: 0.95, blue: false },
+    { x: 3.9, y: 0.3, z: 0.4, w: 1.25, h: 5.6, d: 1.1, blue: true },
+    { x: 1.6, y: -0.6, z: -2.2, w: 0.8, h: 3.8, d: 0.8, blue: false },
+    { x: 4.4, y: 0.1, z: -4.6, w: 1.5, h: 6.2, d: 1.2, blue: false },
+    { x: -2.9, y: -0.4, z: 1.5, w: 1.1, h: 4.8, d: 1.0, blue: true },
+    { x: -4.2, y: 0.2, z: -1.6, w: 1.35, h: 5.8, d: 1.15, blue: false },
+    { x: 0.6, y: -0.8, z: -6.2, w: 1.8, h: 6.4, d: 1.4, blue: true },
+    { x: -1.8, y: -0.3, z: -5.4, w: 1.1, h: 4.6, d: 1.0, blue: false }
+  ];
+
+  const monoliths = [];
+  monolithSpecs.forEach((s, idx) => {
+    const geo = new THREE.BoxGeometry(s.w, s.h, s.d);
+    const mesh = new THREE.Mesh(geo, monolithMat);
+    mesh.position.set(s.x, s.y, s.z);
+
+    const edges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(geo),
+      s.blue ? edgeMatBlue : edgeMatViolet
+    );
+    mesh.add(edges);
+    worldGroup.add(mesh);
+    monoliths.push({ mesh, baseY: s.y, phase: idx * 0.9 });
   });
-  const wireMesh = new THREE.Mesh(wireGeo, wireMat);
-  prismGroup.add(wireMesh);
 
-  // Subtle rim lights
-  const keyLight = new THREE.PointLight(0xa78bfa, 18, 15);
-  keyLight.position.set(3.2, 2.4, 3.5);
+  // 3. Sweeping Anamorphic Light Beams
+  const beamGeo = new THREE.PlaneGeometry(14, 0.045);
+  const beamMat1 = new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending });
+  const beamMat2 = new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending });
+  const beam1 = new THREE.Mesh(beamGeo, beamMat1);
+  beam1.position.set(1.2, 0.6, 1.4);
+  worldGroup.add(beam1);
+
+  const beam2 = new THREE.Mesh(beamGeo, beamMat2);
+  beam2.position.set(-0.5, -0.5, -1.5);
+  worldGroup.add(beam2);
+
+  // 4. Floating Cinema Dust / Bokeh Particles
+  const pCount = 260;
+  const pPos = new Float32Array(pCount * 3);
+  for (let i = 0; i < pCount; i++) {
+    pPos[i * 3] = (Math.random() - 0.5) * 14;
+    pPos[i * 3 + 1] = (Math.random() - 0.5) * 8;
+    pPos[i * 3 + 2] = (Math.random() - 0.5) * 14 - 1;
+  }
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+  const pMat = new THREE.PointsMaterial({
+    color: 0xc4b5fd,
+    size: 0.055,
+    transparent: true,
+    opacity: 0.65,
+    blending: THREE.AdditiveBlending
+  });
+  const particles = new THREE.Points(pGeo, pMat);
+  worldGroup.add(particles);
+
+  // 5. Studio Rim Lights
+  const keyLight = new THREE.PointLight(0xa78bfa, 26, 22);
+  keyLight.position.set(3.2, 2.8, 4.5);
   scene.add(keyLight);
 
-  const rimLight = new THREE.PointLight(0x60a5fa, 14, 15);
-  rimLight.position.set(-2.5, -1.8, 2.5);
+  const rimLight = new THREE.PointLight(0x60a5fa, 22, 22);
+  rimLight.position.set(-3.5, -1.6, 3.0);
   scene.add(rimLight);
 
   const resize = () => {
@@ -139,8 +178,6 @@
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    shaderUniforms.uResolution.value.set(w, h);
-    prismGroup.position.x = w < 1024 ? 1.1 : 1.75;
   };
   resize();
   window.addEventListener("resize", resize, { passive: true });
@@ -160,6 +197,14 @@
     );
   }, { passive: true });
 
+  // Scroll-driven CatmullRomCurve3 camera flythrough path
+  const flyPath = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.4, 0.35, 8.6),
+    new THREE.Vector3(0.9, 0.15, 5.2),
+    new THREE.Vector3(0.2, -0.1, 1.8),
+    new THREE.Vector3(-0.3, -0.25, -1.2)
+  ]);
+
   let isVisible = true;
   if (typeof IntersectionObserver === "function") {
     new IntersectionObserver((entries) => {
@@ -168,6 +213,7 @@
   }
 
   const clock = new THREE.Clock();
+  const camTarget = new THREE.Vector3();
   const animate = () => {
     requestAnimationFrame(animate);
     if (!isVisible) return;
@@ -178,12 +224,21 @@
     mouseX += (targetMouseX - mouseX) * 0.05;
     mouseY += (targetMouseY - mouseY) * 0.05;
 
-    const scrollFactor = Math.min(1, window.scrollY / 600);
-    coreMesh.rotation.y = t * 0.28 + mouseX * 0.45 + scrollFactor * 1.2;
-    coreMesh.rotation.x = Math.sin(t * 0.4) * 0.18 - mouseY * 0.35;
-    wireMesh.rotation.y = -t * 0.16 + mouseX * 0.25;
-    wireMesh.rotation.z = t * 0.12;
-    prismGroup.position.y = 0.08 + Math.sin(t * 0.9) * 0.08 - scrollFactor * 0.45;
+    const scrollProgress = Math.max(0, Math.min(1, window.scrollY / 750));
+    flyPath.getPoint(scrollProgress, camTarget);
+
+    camera.position.x = camTarget.x + mouseX * 0.55;
+    camera.position.y = camTarget.y + mouseY * 0.32;
+    camera.position.z = camTarget.z;
+    camera.lookAt(0.4 + mouseX * 0.25, mouseY * 0.15, -4);
+
+    monoliths.forEach((m) => {
+      m.mesh.position.y = m.baseY + Math.sin(t * 0.65 + m.phase) * 0.14;
+    });
+
+    beam1.position.x = Math.sin(t * 0.35) * 1.4 + 0.8;
+    beam2.position.x = Math.cos(t * 0.28) * 1.4 - 0.5;
+    particles.rotation.y = t * 0.025;
 
     renderer.render(scene, camera);
   };

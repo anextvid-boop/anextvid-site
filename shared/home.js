@@ -370,6 +370,45 @@
 
     if (!reduceMotion && window.gsap && window.ScrollTrigger) {
       window.gsap.registerPlugin(window.ScrollTrigger);
+
+      // Lenis smooth scroll synced 1:1 with GSAP ScrollTrigger
+      if (typeof window.Lenis === "function") {
+        const lenis = new window.Lenis({
+          duration: 1.15,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true
+        });
+        lenis.on("scroll", window.ScrollTrigger.update);
+        window.gsap.ticker.add((time) => lenis.raf(time * 1000));
+        window.gsap.ticker.lagSmoothing(0);
+
+        document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+          anchor.addEventListener("click", (e) => {
+            const href = anchor.getAttribute("href");
+            if (href && href.length > 1) {
+              const target = document.querySelector(href);
+              if (target) {
+                e.preventDefault();
+                lenis.scrollTo(target, { offset: -76 });
+              }
+            }
+          });
+        });
+      }
+
+      // Live SMPTE Timecode HUD driven by scroll progress
+      const tcEl = document.getElementById("hero-timecode");
+      if (tcEl) {
+        window.addEventListener("scroll", () => {
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const totalFrames = Math.floor((window.scrollY / maxScroll) * 720);
+          const f = String(totalFrames % 24).padStart(2, "0");
+          const s = String(Math.floor(totalFrames / 24) % 60).padStart(2, "0");
+          const m = String(Math.floor(totalFrames / 1440) % 60).padStart(2, "0");
+          tcEl.textContent = `00:${m}:${s}:${f} • 24FPS`;
+        }, { passive: true });
+      }
+
       if (feat) {
         window.gsap.fromTo(feat,
           { width: "92%", borderRadius: "24px", boxShadow: "0 20px 50px rgba(0, 0, 0, 0.55)" },
