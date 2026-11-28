@@ -437,6 +437,114 @@
         if (drawEls.length) tl.to(drawEls, { strokeDashoffset: 0, stagger: 0.015, ease: "none" }, 0.05);
       }
       window.gsap.to("#v2-progress", { scaleX: 1, ease: "none", scrollTrigger: { trigger: document.documentElement, start: "top top", end: "bottom bottom", scrub: true } });
+
+      // Full-page Scroll Choreography: 3D perspective card entrances + footer wordmark parallax
+      const stepCards = window.gsap.utils.toArray("#who-how .step-card");
+      if (stepCards.length) {
+        window.gsap.fromTo(stepCards,
+          { y: 40, rotateX: 10, opacity: 0.35, scale: 0.96 },
+          { y: 0, rotateX: 0, opacity: 1, scale: 1, stagger: 0.1, duration: 0.75, ease: "power3.out", clearProps: "transform",
+            scrollTrigger: { trigger: "#who-how", start: "top 80%", toggleActions: "play none none reverse" } }
+        );
+      }
+
+      const workCards = window.gsap.utils.toArray("#selected-work .yt-card");
+      if (workCards.length) {
+        window.gsap.fromTo(workCards,
+          { y: 44, rotateX: 8, opacity: 0.3 },
+          { y: 0, rotateX: 0, opacity: 1, stagger: 0.08, duration: 0.7, ease: "power3.out", clearProps: "transform",
+            scrollTrigger: { trigger: "#selected-work", start: "top 82%", toggleActions: "play none none reverse" } }
+        );
+      }
+
+      const faqItems = window.gsap.utils.toArray("#faq .faq-item");
+      if (faqItems.length) {
+        window.gsap.fromTo(faqItems,
+          { x: -18, opacity: 0.45 },
+          { x: 0, opacity: 1, stagger: 0.06, duration: 0.55, ease: "power2.out", clearProps: "transform",
+            scrollTrigger: { trigger: "#faq", start: "top 82%", toggleActions: "play none none reverse" } }
+        );
+      }
+
+      const wordmark = document.querySelector(".js-footer-wordmark");
+      if (wordmark) {
+        window.gsap.fromTo(wordmark,
+          { yPercent: 25, letterSpacing: "0.14em", opacity: 0.25 },
+          { yPercent: 0, letterSpacing: "-0.02em", opacity: 1, ease: "none",
+            scrollTrigger: { trigger: "#v2-footer", start: "top 95%", end: "bottom bottom", scrub: 0.6 } }
+        );
+      }
+    }
+
+    // --- Tap-to-Animate: Radial Shockwave Ripple, Spring Pop & Scramble-Decode ---
+    const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/•#";
+    const scrambleText = (el) => {
+      if (!el || el.dataset.scrambling || reduceMotion) return;
+      const orig = el.textContent;
+      if (!orig || orig.length > 48) return;
+      el.dataset.scrambling = "1";
+      let frame = 0;
+      const total = 10;
+      const timer = setInterval(() => {
+        frame++;
+        el.textContent = orig
+          .split("")
+          .map((ch, idx) => {
+            if (ch === " ") return " ";
+            if (idx < (frame / total) * orig.length) return orig[idx];
+            return SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+          })
+          .join("");
+        if (frame >= total) {
+          clearInterval(timer);
+          el.textContent = orig;
+          delete el.dataset.scrambling;
+        }
+      }, 28);
+    };
+
+    const spawnTapRipple = (el, clientX, clientY) => {
+      if (reduceMotion) return;
+      const rect = el.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 1.4;
+      const rip = document.createElement("span");
+      rip.className = "av-tap-ripple";
+      rip.style.width = `${size}px`;
+      rip.style.height = `${size}px`;
+      rip.style.left = `${(clientX ? clientX - rect.left : rect.width / 2) - size / 2}px`;
+      rip.style.top = `${(clientY ? clientY - rect.top : rect.height / 2) - size / 2}px`;
+      el.appendChild(rip);
+      rip.addEventListener("animationend", () => rip.remove());
+    };
+
+    document.addEventListener("pointerdown", (e) => {
+      const target = e.target.closest(".clarity-box, .step-card, .bento-card, .yt-card, .btn, .filter-pill, .wizard-pill, .skip-anim-btn");
+      if (!target) return;
+      spawnTapRipple(target, e.clientX, e.clientY);
+      target.classList.remove("is-tapped");
+      void target.offsetWidth;
+      target.classList.add("is-tapped");
+
+      const scrambleTarget = target.querySelector("strong, h3, .eyebrow") || (target.classList.contains("btn") ? null : target);
+      if (scrambleTarget && target.matches(".clarity-box, .step-card, .bento-card")) {
+        scrambleText(scrambleTarget);
+      }
+      SoundFX.click();
+    });
+
+    // Magnetic Pull on Primary CTAs & Skip Animation Pill
+    if (!reduceMotion && !coarsePointer) {
+      document.querySelectorAll(".btn-neon, .skip-anim-btn").forEach((btn) => {
+        btn.addEventListener("pointermove", (e) => {
+          const rect = btn.getBoundingClientRect();
+          const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.18;
+          const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
+          btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        });
+        btn.addEventListener("pointerleave", () => {
+          btn.style.transform = "";
+        });
+      });
     }
   });
 })();

@@ -1007,9 +1007,9 @@ button:active {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
-  opacity: 0.85;
+  opacity: 0.95;
 }
 .hero-content { position: relative; z-index: 3; }
 .hero-media-toggle { z-index: 4; }
@@ -1220,4 +1220,42 @@ button:active {
 }
 @media (max-width: 767px) {
   .hero-hud { padding: 0 16px; }
+}
+
+/* --- Tap-to-Animate Ripple & Spring Pop --- */
+.clarity-box,
+.step-card,
+.bento-card,
+.yt-card,
+.btn,
+.filter-pill,
+.wizard-pill,
+.skip-anim-btn {
+  position: relative;
+  overflow: hidden;
+}
+.av-tap-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.55) 0%, rgba(56, 189, 248, 0.25) 45%, transparent 72%);
+  transform: scale(0);
+  pointer-events: none;
+  animation: avTapRipple 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  z-index: 2;
+}
+@keyframes avTapRipple {
+  0% { transform: scale(0); opacity: 0.95; }
+  100% { transform: scale(1); opacity: 0; }
+}
+.is-tapped {
+  animation: avSpringPop 0.36s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+@keyframes avSpringPop {
+  0% { transform: scale(0.97); }
+  50% { transform: scale(1.025); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .av-tap-ripple,
+  .is-tapped { animation: none !important; }
 }
